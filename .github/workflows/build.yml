@@ -27,6 +27,9 @@ jobs:
         run: |
           python -m playwright install --with-deps chromium
 
+      - name: Test parser
+        run: python -m unittest -v test_generate_ics.py
+
       - name: Generate ICS
         run: |
           python generate_ics.py

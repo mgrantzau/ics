@@ -3,6 +3,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, date
 from typing import Optional, List
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
 
@@ -593,6 +594,7 @@ def scrape_ordered_payload() -> List[str]:
 
 def extract_date_time_blocks(
     lines: List[str],
+    today: Optional[date] = None,
 ) -> List[tuple]:
 
     """
@@ -602,7 +604,8 @@ def extract_date_time_blocks(
     repræsentationer af hver kamp.
     """
 
-    year = datetime.now().year
+    today = today or datetime.now(ZoneInfo(TZID)).date()
+    year = today.year
 
     blocks = []
 
@@ -624,10 +627,20 @@ def extract_date_time_blocks(
         )
 
         if parsed_date:
+            if current_date is None:
+                # The programme omits years. Anchor the first date near today.
+                choices = [parse_date_line(line, year + offset)
+                           for offset in (-1, 0, 1)]
+                parsed_date = min(
+                    (value for value in choices if value is not None),
+                    key=lambda value: abs((value - today).days),
+                )
+                year = parsed_date.year
+            elif (current_date - parsed_date).days > 180:
+                year += 1
+                parsed_date = parse_date_line(line, year)
 
-            current_date = (
-                parsed_date
-            )
+            current_date = parsed_date
 
             index += 1
 
@@ -757,6 +770,7 @@ def looks_like_competition(
         "bronzekamp",
         "1/4-final",
         "1/8-final",
+        "indl. runde",
         "indl. grupper",
         "indledende grupper",
     ]
@@ -929,19 +943,11 @@ def block_to_candidate(
         raw_content
     )
 
-    summary = (
-        find_complete_match_line(
-            content
-        )
-    )
-
+    # A standalone separator explicitly identifies both teams, even when
+    # the competition or a team name itself also contains " - ".
+    summary = reconstruct_fragmented_match(content)
     if not summary:
-
-        summary = (
-            reconstruct_fragmented_match(
-                content
-            )
-        )
+        summary = find_complete_match_line(content)
 
     if not summary:
         return None
@@ -1471,7 +1477,7 @@ def write_ics(
         "METHOD:PUBLISH",
         (
             "X-SCRIPT-VERSION:"
-            "2026-09-26-structured-blocks-v13"
+            "2026-12-06-match-names-year-rollover-v14"
         ),
 
         "BEGIN:VTIMEZONE",
