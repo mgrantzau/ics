@@ -1,0 +1,38 @@
+name: Update AURA Tranbjerg calendar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - generate_aura_ics.py
+      - test_generate_aura_ics.py
+      - .github/workflows/aura.yml
+permissions:
+  contents: write
+concurrency:
+  group: aura-calendar
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify parser
+        run: python -m unittest -v test_generate_aura_ics.py
+      - name: Fetch and generate verified calendar
+        run: python generate_aura_ics.py
+      - name: Publish changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/aura-tranbjerg.ics
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update AURA Tranbjerg calendar'
+            git pull --rebase origin main
+            git push origin main
+          fi
