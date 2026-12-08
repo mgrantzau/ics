@@ -24,22 +24,4 @@ TZOFFSETTO:+0100
 TZNAME:CET
 END:STANDARD
 END:VTIMEZONE
-BEGIN:VEVENT
-TRANSP:TRANSPARENT
-X-MICROSOFT-CDO-BUSYSTATUS:FREE
-UID:aura-391-8310@mgrantzau.github.io
-DTSTAMP:20000101T000000Z
-SEQUENCE:848387511
-DTSTART;TZID=Europe/Copenhagen:20261207T230000
-DTEND;TZID=Europe/Copenhagen:20261208T060000
-SUMMARY:Aura planlagt afbrydelse (Opdatering af software.)
-DESCRIPTION:Alle services (Internet\, TV\, Telefoni) til aktive installatio
- ner vil være\nafbrudt i kortere eller længere perioder indenfor servicev
- induet \n\nServicevinduet er fra kl. 23:00 til kl. 06:00. \n\nHvis man mod
-  forventning ikke har Internet\, TV eller telefoni efter servicevinduet\, 
- så skal man genstarte fiberboks og router. \n\nSåfremt der sker forsinke
- lse\, så opdaterer vi sagen.
-LOCATION:8310 Tranbjerg J
-URL:https://www.aura.dk/driftsinfo/internet/
-END:VEVENT
 END:VCALENDAR
