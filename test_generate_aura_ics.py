@@ -18,6 +18,8 @@ class AuraTests(unittest.TestCase):
     def test_filter(self):
         content, count = calendar([sample(), sample(id=2, affected='8260 Viby'), sample(id=3, isCompleted=True), sample(id=4, isWorkScheduled=False)])
         self.assertEqual(count, 1)
+        self.assertIn('TRANSP:TRANSPARENT', content)
+        self.assertIn('X-MICROSOFT-CDO-BUSYSTATUS:FREE', content)
         self.assertIn('SUMMARY:Aura planlagt afbrydelse (Opdatering af software.)', content)
         self.assertIn('DTSTART;TZID=Europe/Copenhagen:20261207T230000', content)
         self.assertIn(r'\nGenstart fiberboks\, router.', content.replace('\r\n ', ''))

@@ -75,8 +75,8 @@ def calendar(source_records):
         # AURA lastEditedDate has no timezone: do not infer one. Use a fixed valid
         # DTSTAMP and SEQUENCE derived from its revision value for stable refreshes.
         revision = dt.datetime.fromisoformat(record['lastEditedDate'])
-        sequence = int((revision.replace(tzinfo=None) - dt.datetime(2000, 1, 1)).total_seconds())
-        lines += ['BEGIN:VEVENT', f"UID:aura-{record['id']}-8310@mgrantzau.github.io", 'DTSTAMP:20000101T000000Z', f'SEQUENCE:{sequence}', 'DTSTART;TZID=Europe/Copenhagen:' + start.strftime('%Y%m%dT%H%M%S'), 'DTEND;TZID=Europe/Copenhagen:' + end.strftime('%Y%m%dT%H%M%S'), 'SUMMARY:' + escape(f'Aura planlagt afbrydelse ({cause})'), 'DESCRIPTION:' + escape(record['information'].strip()), 'LOCATION:8310 Tranbjerg J', 'URL:' + SOURCE, 'END:VEVENT']
+        sequence = int((revision.replace(tzinfo=None) - dt.datetime(2000, 1, 1)).total_seconds()) + 1
+        lines += ['BEGIN:VEVENT', 'TRANSP:TRANSPARENT', 'X-MICROSOFT-CDO-BUSYSTATUS:FREE', f"UID:aura-{record['id']}-8310@mgrantzau.github.io", 'DTSTAMP:20000101T000000Z', f'SEQUENCE:{sequence}', 'DTSTART;TZID=Europe/Copenhagen:' + start.strftime('%Y%m%dT%H%M%S'), 'DTEND;TZID=Europe/Copenhagen:' + end.strftime('%Y%m%dT%H%M%S'), 'SUMMARY:' + escape(f'Aura planlagt afbrydelse ({cause})'), 'DESCRIPTION:' + escape(record['information'].strip()), 'LOCATION:8310 Tranbjerg J', 'URL:' + SOURCE, 'END:VEVENT']
         count += 1
     lines += ['END:VCALENDAR']
     return '\r\n'.join(map(fold, lines)) + '\r\n', count
