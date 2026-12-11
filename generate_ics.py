@@ -764,6 +764,8 @@ def looks_like_competition(
         "klub vm",
         "pokalturnering",
         "gruppespil",
+        "hovedrunde",
+        "mellemrunde",
         "semifinale",
         "semifinaler",
         "finale",
@@ -831,6 +833,9 @@ def reconstruct_fragmented_match(
         if is_channel_line(
             right
         ):
+            continue
+
+        if looks_like_competition(left) or looks_like_competition(right):
             continue
 
         return (
@@ -1477,7 +1482,7 @@ def write_ics(
         "METHOD:PUBLISH",
         (
             "X-SCRIPT-VERSION:"
-            "2026-12-06-match-names-year-rollover-v14"
+            "2026-12-11-competition-filter-v15"
         ),
 
         "BEGIN:VTIMEZONE",
