@@ -939,30 +939,32 @@ def block_to_candidate(
     event_time: tuple[int, int],
     raw_content: List[str],
 ) -> Optional[Candidate]:
+    # The source has two layouts:
+    # competition, home, "-", away, channel
+    # home + " - " + away, competition, channel
+    # Use field positions, not competition keywords or title length.
+    channel = find_channel(raw_content)
+    content = []
+    for line in raw_content:
+        if is_channel_line(line):
+            break
+        if line.strip():
+            content.append(line.strip())
 
-    channel = find_channel(
-        raw_content
-    )
+    summary = ""
+    description = ""
 
-    content = remove_channel_lines(
-        raw_content
-    )
-
-    # A standalone separator explicitly identifies both teams, even when
-    # the competition or a team name itself also contains " - ".
-    summary = reconstruct_fragmented_match(content)
-    if not summary:
-        summary = find_complete_match_line(content)
-
-    if not summary:
+    if len(content) == 4 and content[2] == "-":
+        description, home, _, away = content
+        summary = f"{home} - {away}"
+    elif len(content) == 2 and " - " in content[0]:
+        summary, description = content
+    else:
+        print(f"SKIP unrecognized match layout: {content!r}")
         return None
 
-    description = (
-        find_description(
-            content,
-            summary,
-        )
-    )
+    if not all(part.strip() for part in summary.split(" - ")):
+        return None
 
     return Candidate(
         event_date=event_date,
@@ -1482,7 +1484,7 @@ def write_ics(
         "METHOD:PUBLISH",
         (
             "X-SCRIPT-VERSION:"
-            "2026-12-11-competition-filter-v15"
+            "2026-12-17-structural-match-fields-v16"
         ),
 
         "BEGIN:VTIMEZONE",
